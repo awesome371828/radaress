@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11151d">
+<title>Радар Ярославль — карта оповещений</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{color-scheme:dark;--bg:#10141b;--panel:#1a202a;--panel2:#202834;--line:#303b49;--muted:#8793a3;--text:#eef3f8;--blue:#36a4ff;--red:#ff5968;--amber:#ffbd55;--green:#55d6a0}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:62px 1fr;overflow:hidden}.top{z-index:500;display:flex;align-items:center;gap:14px;padding:0 20px;background:#151b24ed;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;letter-spacing:.08em}.logo{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe84a,#ffb900);color:#171717;border:3px solid #ed3b3b;box-shadow:0 0 18px #ffbd5530;font-size:19px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em;font-weight:650}.status{display:flex;align-items:center;gap:8px;border:1px solid #3b4654;background:#222b37;border-radius:99px;padding:7px 12px;color:#c5d0dc;font-size:12px}.pulse{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #55d6a01b}.topspacer{flex:1}.toplink{border:1px solid var(--line);background:#202834;padding:8px 12px;border-radius:10px;color:#cbd6e2;text-decoration:none;font-size:12px}
+.layout{min-height:0;display:grid;grid-template-columns:310px minmax(0,1fr) 300px;gap:0}.left,.right{z-index:400;background:#151b24ed;backdrop-filter:blur(14px);overflow:auto;padding:14px}.left{border-right:1px solid var(--line)}.right{border-left:1px solid var(--line)}.mapwrap{position:relative;min-width:0;min-height:0}#map{position:absolute;inset:0;background:#252b31}.leaflet-container{background:#242a30}.leaflet-control-attribution{font-size:9px!important;background:#151b24c9!important;color:#9aa7b5!important}.leaflet-control-attribution a{color:#7bbfff!important}
+.card{background:linear-gradient(145deg,#202834,#1a2029);border:1px solid #303a47;border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 8px 28px #0002}.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:750}.metric{font-size:38px;line-height:1.1;font-weight:850;margin:5px 0}.sub{color:var(--muted);font-size:12px}.tag{display:inline-flex;align-items:center;gap:6px;border-radius:8px;padding:5px 8px;background:#2c3542;color:#d4deea;font-size:11px;font-weight:700;margin:4px 4px 0 0}.tag.warn{background:#482a31;color:#ff9aa3}.tag.blue{background:#19364c;color:#8dccff}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:17px 2px 9px;font-size:11px;letter-spacing:.09em;color:#aab6c4;font-weight:800;text-transform:uppercase}.region{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px solid #303945}.region:last-child{border:0}.region b{font-size:13px}.region small{display:block;color:var(--muted);font-size:11px}.count{min-width:27px;text-align:center;border-radius:7px;background:#2d3744;padding:4px 7px;font-size:11px;font-weight:800}.count.active{background:#4b3034;color:#ff9ca5}.filters{display:flex;flex-wrap:wrap;gap:7px}.filter{border:1px solid #3a4655;background:#242d39;border-radius:99px;padding:7px 10px;color:#cbd5df;font-size:11px}.filter.on{background:#174d76;border-color:#268ad1;color:#e4f4ff}.notice{padding:11px 0;border-bottom:1px solid #303945}.notice:last-child{border:0}.notice strong{display:block;font-size:12px;margin-bottom:4px}.notice p{margin:0;color:#a9b5c3;font-size:11px}.notice time{display:block;color:#718091;font-size:10px;margin-top:6px}
+.maphead{position:absolute;z-index:300;top:15px;left:15px;right:15px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}.mapchip{pointer-events:auto;background:#171d26e8;border:1px solid #46515e;border-radius:99px;padding:8px 12px;font-size:11px;font-weight:750;box-shadow:0 4px 18px #0004}.mapchip.active{background:#167ac1;border-color:#369fe7}.mapnote{position:absolute;z-index:300;bottom:15px;left:15px;max-width:380px;background:#171d26e8;border:1px solid #46515e;border-radius:12px;padding:10px 13px;color:#aeb9c6;font-size:11px;backdrop-filter:blur(12px)}.mapnote b{color:#e7edf4}
+.empty{border:1px dashed #46515e;border-radius:12px;padding:15px;color:#a7b3c1;font-size:12px;text-align:center}.footer{color:#6f7c8b;font-size:10px;padding:10px 2px}
+@media(max-width:1050px){.layout{grid-template-columns:270px minmax(0,1fr)}.right{display:none}}@media(max-width:700px){.app{grid-template-rows:56px 1fr}.top{padding:0 12px}.status{display:none}.layout{grid-template-columns:1fr;grid-template-rows:1fr auto}.left{position:absolute;z-index:450;left:10px;right:10px;bottom:10px;max-height:34vh;border:1px solid var(--line);border-radius:16px;box-shadow:0 10px 35px #0008}.mapwrap{grid-row:1}.brand{font-size:12px}.toplink{padding:7px 9px}.maphead{top:10px;left:10px}.mapnote{bottom:calc(34vh + 22px);left:10px;right:10px}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand"><div class="logo">Р</div><div>РАДАР ЯРОСЛАВЛЬ<small>РЕГИОНАЛЬНАЯ КАРТА ОПОВЕЩЕНИЙ</small></div></div><div class="status"><i class="pulse"></i> Система готова</div><div class="topspacer"></div><a class="toplink" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">↗ Telegram-канал</a><a class="toplink" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">♡ Поддержать</a></header>
+<main class="layout">
+<aside class="left">
+<div class="card"><div class="eyebrow">Сводка по регионам</div><div class="metric" id="regionCount">0</div><div class="sub">региональных сообщений в демо-ленте</div><div><span class="tag blue">Ярославль и соседние области</span><span class="tag">Обновление: демо</span></div></div>
+<div class="section-title">География проекта</div><div class="card" id="regions">
+<div class="region"><div><b>Ярославская область</b><small>Основной регион</small></div><span class="count">—</span></div>
+<div class="region"><div><b>Вологодская область</b><small>Соседний регион</small></div><span class="count">—</span></div>
+<div class="region"><div><b>Тверская область</b><small>Соседний регион</small></div><span class="count">—</span></div>
+<div class="region"><div><b>Ивановская область</b><small>Соседний регион</small></div><span class="count">—</span></div>
+<div class="region"><div><b>Владимирская область</b><small>Соседний регион</small></div><span class="count">—</span></div>
+<div class="region"><div><b>Московская область</b><small>Соседний регион</small></div><span class="count">—</span></div>
+</div>
+<div class="section-title">Фильтры ленты</div><div class="card"><div class="filters"><button class="filter on">Все сообщения</button><button class="filter">Официальные оповещения</button><button class="filter">Отбой</button></div></div>
+<div class="footer">Демо-интерфейс. Данные не подключены и не являются оперативной информацией.</div>
+</aside>
+<section class="mapwrap"><div id="map"></div><div class="maphead"><div class="mapchip active">◉ Обзор</div><div class="mapchip">▤ Лента</div><div class="mapchip">⌖ Регионы</div></div><div class="mapnote"><b>Информационная карта</b><br>Показывает региональные уведомления в обобщённом виде. Точные координаты, маршруты и прогнозы перемещения объектов не отображаются.</div></section>
+<aside class="right"><div class="section-title">Последние сообщения <span class="tag">0</span></div><div class="empty">Пока нет подключённых публикаций.<br><br>После настройки безопасной интеграции здесь появятся сообщения из Telegram-канала с датой и ссылкой на источник.</div><div class="section-title">О проекте</div><div class="card"><div class="eyebrow">Радар Ярославль</div><p class="sub">Независимая информационная площадка для просмотра региональных уведомлений и ссылок на первоисточники.</p><a class="toplink" style="display:inline-block" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">Открыть канал →</a></div><div class="footer">Не заменяет официальные системы оповещения и экстренные службы.</div></aside>
+</main></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map',{zoomControl:false,scrollWheelZoom:true}).setView([57.65,39.9],7);
+L.control.zoom({position:'bottomright'}).addTo(map);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap contributors © CARTO',subdomains:'abcd',maxZoom:19}).addTo(map);
+L.circle([57.65,39.9],{radius:65000,color:'#39a6f5',weight:1.5,fillColor:'#238bd0',fillOpacity:.08,dashArray:'5 7'}).addTo(map);
+L.marker([57.65,39.9],{icon:L.divIcon({className:'',html:'<div style="width:12px;height:12px;border:2px solid #dff3ff;border-radius:50%;background:#279ce9;box-shadow:0 0 0 7px #279ce933"></div>',iconSize:[12,12],iconAnchor:[6,6]})}).addTo(map).bindTooltip('Ярославль · центр обзора');
+</script></body></html>
