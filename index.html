@@ -1,1013 +1,927 @@
-<!doctype html>
+```html
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090e14">
-<meta name="description" content="Радар Ярославль — региональная карта и сообщения сообщества.">
-<meta property="og:title" content="Радар Ярославль">
-<meta property="og:description" content="Региональная карта и общественные сообщения.">
-<meta property="og:image" content="https://i.yapx.ru/ec0zX.png">
-<link rel="icon" href="https://i.yapx.ru/ec0zX.png">
-<link rel="apple-touch-icon" href="https://i.yapx.ru/ec0zX.png">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<title>Радар Ярославль</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090e18">
+  <meta name="description" content="RADARESS — информационная карта и лента публичных сообщений Ярославской области.">
+  <title>RADARESS — Информационный радар</title>
 
-<style>
-:root{
- color-scheme:dark;
- --bg:#090e14;
- --panel:#111923;
- --panel2:#182330;
- --line:#283746;
- --text:#e8eef4;
- --muted:#8293a3;
- --blue:#398bc4;
- --amber:#d99a58;
- --green:#73b79a;
- --red:#d97872
-}
-*{box-sizing:border-box}
-html,body{
- height:100%;margin:0;background:var(--bg);color:var(--text);
- font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif
-}
-body{overflow:hidden}
-button,a{font:inherit}
-button{color:inherit;cursor:pointer}
-a{color:inherit;text-decoration:none}
-.app{height:100%;display:grid;grid-template-rows:58px minmax(0,1fr)}
-.topbar{
- z-index:800;display:flex;align-items:center;gap:14px;padding:0 16px;
- background:#0b1118;border-bottom:1px solid #273645;
- box-shadow:0 4px 20px #0007
-}
-.brand{display:flex;align-items:center;gap:10px;min-width:220px}
-.brand img{
- width:36px;height:36px;object-fit:cover;border-radius:50%;
- border:1px solid #c28a50
-}
-.brand b{font-size:12px;letter-spacing:.13em}
-.brand small{
- display:block;color:#83919e;font-size:8px;letter-spacing:.19em;margin-top:2px
-}
-.status{
- display:flex;align-items:center;gap:8px;padding:7px 10px;
- border:1px solid #394754;border-radius:7px;background:#172330;
- color:#bdc8d2;font-size:9px;font-weight:800;letter-spacing:.08em
-}
-.status i{
- width:7px;height:7px;border-radius:50%;background:#79b79a;
- box-shadow:0 0 0 4px #79b79a20
-}
-.spacer{flex:1}
-.top-actions{display:flex;gap:7px}
-.top-link{
- padding:8px 11px;border:1px solid #2b3b4b;border-radius:7px;
- background:#172330;font-size:10px;font-weight:800;transition:.18s
-}
-.top-link:hover{background:#2b3946;border-color:#63778a}
-.workspace{
- position:relative;min-height:0;overflow:hidden;background:#0b1118
-}
-#map{position:absolute;inset:0}
-.leaflet-container{background:#0b1118;font:inherit}
-.leaflet-control-attribution{
- background:#0b131bdc!important;color:#748696!important;
- font-size:8px!important;padding:2px 5px!important
-}
-.leaflet-control-attribution a{color:#a7bac9!important}
-.leaflet-bar{
- border:1px solid #43515e!important;border-radius:7px!important;
- overflow:hidden;box-shadow:0 5px 18px #0008!important
-}
-.leaflet-bar a{
- background:#14202b!important;color:#e7edf2!important;
- border-color:#304252!important
-}
-.rail{
- position:absolute;z-index:500;top:12px;bottom:12px;width:300px;
- display:flex;flex-direction:column;gap:8px;overflow:auto;
- scrollbar-width:thin;scrollbar-color:#46515c transparent
-}
-.left{left:12px}
-.right{right:12px;width:282px}
-.panel{
- background:rgba(13,21,30,.97);border:1px solid #2a3948;
- border-radius:10px;box-shadow:0 12px 34px #0009,inset 0 1px #ffffff08;
- backdrop-filter:blur(14px);animation:rise .35s ease both;
- transition:all .28s ease
-}
-.panel:hover{border-color:#3a5062;box-shadow:0 14px 36px #000a}
-.pad{padding:12px}
-.eyebrow,.section-head{
- color:#8795a3;font-size:9px;font-weight:900;
- letter-spacing:.15em;text-transform:uppercase
-}
-.headrow{display:flex;align-items:center;justify-content:space-between}
-.close{
- border:0;background:transparent;color:#7f8d99;font-size:17px;padding:0 2px
-}
-.overview h1{font-size:19px;letter-spacing:-.04em;margin:7px 0 4px}
-.overview p{font-size:10px;line-height:1.5;color:#9aa7b3;margin:0}
-.big-number{display:flex;align-items:end;gap:8px;margin-top:12px}
-.big-number strong{font-size:34px;line-height:1;font-weight:850}
-.big-number span{font-size:9px;color:#8f9ca8;padding-bottom:3px}
-.divider{height:1px;background:#263543;margin:11px 0}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.stat{
- background:#172330;border:1px solid #2b3b4b;border-radius:6px;padding:8px
-}
-.stat b{display:block;font-size:17px}
-.stat small{display:block;color:#8e9ba7;font-size:9px;margin-top:2px}
-.type-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
-.type{
- display:flex;align-items:center;justify-content:space-between;
- background:#172330;border:1px solid #2b3b4b;border-radius:6px;
- padding:7px 8px;font-size:10px;color:#c5cfd8
-}
-.type b{font-size:12px;color:#e7edf2}
-.muted{color:#84929e}
-.filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-.chip{
- border:1px solid #2b3b4b;background:#172330;border-radius:6px;
- padding:7px 9px;color:#c5d0da;font-size:9px;font-weight:800;
- transition:.18s
-}
-.chip:hover{border-color:#718396}
-.chip.active{background:#234e6b;border-color:#398bc4;color:#edf8ff}
-.tabs{display:flex;gap:4px;padding:4px;background:#172330;border:1px solid #36434f;border-radius:7px}
-.tab{
- flex:1;border:0;border-radius:5px;background:transparent;
- color:#aab6c0;padding:7px 8px;font-size:10px;font-weight:800
-}
-.tab.active{background:#3485b9;color:white}
-.feed{display:flex;flex-direction:column}
-.feed-item{
- display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #263543
-}
-.feed-item:last-child{border:0}
-.feed-mark{
- width:8px;height:8px;border-radius:50%;background:#77a9c8;
- margin:4px 1px 0 2px;flex:none;box-shadow:0 0 0 4px #77a9c81a
-}
-.feed-item b{display:block;font-size:10px}
-.feed-item small{display:block;color:#8997a4;font-size:9px;margin-top:2px}
-.feed-time{margin-left:auto;color:#7f8d99;font-size:9px;white-space:nowrap}
-.region-list{margin-top:7px}
-.region{
- display:flex;align-items:center;gap:9px;padding:9px 3px;
- border-bottom:1px solid #263543;cursor:pointer;transition:.18s
-}
-.region:last-child{border:0}
-.region:hover,.region.selected{background:#ffffff08;padding-left:7px}
-.region-dot{
- width:8px;height:8px;border:2px solid #d99a58;border-radius:50%;flex:none
-}
-.region b{font-size:10px}
-.region small{display:block;color:#85939f;font-size:9px;margin-top:2px}
-.region em{font-style:normal;margin-left:auto;color:#8d9aa6;font-size:9px}
-.toolbar{
- position:absolute;z-index:510;top:12px;left:324px;right:306px;
- display:flex;align-items:center;gap:7px;pointer-events:none
-}
-.toolbar>*{pointer-events:auto}
-.toolgroup{
- display:flex;gap:3px;padding:4px;background:#0c141ded;
- border:1px solid #304253;border-radius:8px;
- box-shadow:0 6px 20px #0006;backdrop-filter:blur(12px)
-}
-.tool{
- border:0;background:transparent;color:#c0cbd5;padding:8px 11px;
- border-radius:5px;font-size:10px;font-weight:800;white-space:nowrap
-}
-.tool.active{background:#347fae;color:#fff}
-.toolbar-space{flex:1}
-.mapbtn{
- border:1px solid #46535f;background:#17212bef;border-radius:7px;
- padding:9px 11px;font-size:10px;font-weight:800;white-space:nowrap
-}
-.mapbtn:hover{background:#293846}
-.map-label{
- background:#101b26ed;border:1px solid #526779;border-radius:5px;
- color:#e7edf0;padding:3px 6px;font-size:9px;font-weight:750;
- box-shadow:0 3px 12px #0009
-}
-.map-label.main{border-color:#d39a61}
-.map-foot{
- position:absolute;z-index:510;left:324px;bottom:12px;
- display:flex;gap:6px
-}
-.pill{
- padding:7px 9px;border:1px solid #3c4955;border-radius:6px;
- background:#0c141ded;color:#9ba8b3;font-size:9px;box-shadow:0 4px 14px #0005
-}
-.pill b{color:#dce4ea}
-.empty{padding:14px 4px;color:#8e9ba7;font-size:10px;line-height:1.5}
-.note{font-size:9px;color:#84929e;line-height:1.45;margin-top:8px}
-.cta{
- display:block;text-align:center;padding:9px;border:1px solid #438cba;
- border-radius:6px;background:#286f9c;color:white;font-size:10px;font-weight:850
-}
-.cta:hover{background:#3489bb}
-.telegram-status{
- display:inline-flex;align-items:center;gap:6px;
- font-size:9px;color:#8795a3
-}
-.telegram-status:before{
- content:"";width:6px;height:6px;border-radius:50%;background:#8795a3
-}
-.telegram-status.online{color:#73b79a}
-.telegram-status.online:before{background:#73b79a;box-shadow:0 0 7px #73b79a}
-.telegram-status.offline{color:#d97872}
-.telegram-status.offline:before{background:#d97872}
-.telegram-post{
- padding:11px 0;border-bottom:1px solid #263543;
- animation:rise .25s ease both
-}
-.telegram-post:last-child{border:0}
-.telegram-post time{display:block;color:#8494a9;font-size:9px;margin-bottom:5px}
-.telegram-post p{
- margin:0;color:#dce5ed;font-size:10px;line-height:1.6;
- overflow-wrap:anywhere;white-space:pre-wrap
-}
-.telegram-post a{color:#79baff}
-.telegram-link{
- display:block;margin-top:10px;padding:9px;text-align:center;
- border:1px solid #34495b;border-radius:6px;
- color:#a9cce5;font-size:10px;font-weight:800
-}
-.telegram-link:hover{background:#172b3b}
-@keyframes rise{
- from{opacity:0;transform:translateY(7px)}
- to{opacity:1;transform:none}
-}
-@media(max-width:1100px){
- .right{display:none}
- .toolbar{right:12px}
-}
-@media(max-width:720px){
- body{overflow:auto}
- .app{height:auto;min-height:100%;grid-template-rows:54px auto}
- .topbar{padding:0 9px;gap:8px}
- .brand{min-width:0}
- .brand img{width:31px;height:31px}
- .brand b{font-size:10px}
- .brand small{font-size:7px}
- .status{display:none}
- .top-link{font-size:9px;padding:7px}
- .workspace{height:calc(100vh - 54px);min-height:620px}
- .rail{top:8px;bottom:8px;left:8px;width:min(270px,72vw);gap:7px}
- .right{display:none}
- .toolbar{left:290px;top:8px;right:8px;overflow:auto;scrollbar-width:none}
- .toolbar::-webkit-scrollbar{display:none}
- .toolgroup{flex:none}
- .tool{padding:7px 9px;font-size:9px}
- .map-foot{left:auto;right:8px;bottom:8px}
- .pill{font-size:8px}
-}
-@media(max-width:430px){
- .rail{width:218px}
- .toolbar{left:234px}
- .brand b{letter-spacing:.07em}
-}
-@media(prefers-reduced-motion:reduce){
- *,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-body[data-theme="light"]{
- color-scheme:light;--bg:#edf2f6;--panel:#fff;--panel2:#f2f6f9;
- --line:#d5e0e8;--text:#263746;--muted:#6d7f8e;
- background:#edf2f6;color:#263746
-}
-body[data-theme="light"] .topbar{background:#f9fbfd;border-color:#d5e0e8}
-body[data-theme="light"] .workspace,
-body[data-theme="light"] .leaflet-container{background:#e8eef3}
-body[data-theme="light"] .panel{
- background:rgba(255,255,255,.97);border-color:#d5e0e8;
- box-shadow:0 10px 28px #25394a16
-}
-body[data-theme="light"] .status,
-body[data-theme="light"] .top-link,
-body[data-theme="light"] .stat,
-body[data-theme="light"] .type,
-body[data-theme="light"] .chip,
-body[data-theme="light"] .tabs,
-body[data-theme="light"] .toolbar .toolgroup,
-body[data-theme="light"] .mapbtn,
-body[data-theme="light"] .pill{
- background:#f1f5f8;border-color:#d5e0e8;color:#405464
-}
-body[data-theme="light"] .tool{color:#526879}
-body[data-theme="light"] .tool.active{background:#347fae;color:#fff}
-body[data-theme="light"] .stat b,
-body[data-theme="light"] .type b,
-body[data-theme="light"] .feed-item b,
-body[data-theme="light"] .region b{color:#263746}
-body[data-theme="light"] .divider{background:#e0e7ed}
-body[data-theme="light"] .feed-item,
-body[data-theme="light"] .region,
-body[data-theme="light"] .telegram-post{border-color:#e0e7ed}
-body[data-theme="light"] .telegram-post p{color:#344957}
-body[data-theme="light"] .leaflet-control-attribution{
- background:#ffffffdf!important;color:#667987!important
-}
-body[data-theme="light"] .leaflet-control-attribution a{color:#405f77!important}
-body[data-theme="light"] .leaflet-bar a{
- background:#fff!important;color:#304454!important;border-color:#d5e0e8!important
-}
-body[data-theme="light"] .map-label{
- background:#ffffffed;color:#263746;border-color:#c4d2dc
-}
-body[data-theme="light"] .chip.active{
- background:#dceef9;border-color:#398bc4;color:#145477
-}
-body[data-theme="light"] .region:hover,
-body[data-theme="light"] .region.selected{background:#2637460a}
-body[data-theme="light"] .telegram-link{color:#286b9c;border-color:#d5e0e8}
-button:focus-visible,a:focus-visible{outline:2px solid #65b5e5;outline-offset:3px}
-</style>
+  <link rel="icon" href="https://i.yapx.ru/ec0zX.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    :root {
+      --bg: #090e18;
+      --panel: #101827;
+      --panel2: #141f30;
+      --border: rgba(157, 180, 214, .11);
+      --text: #edf3fc;
+      --muted: #8290a6;
+      --accent: #70a7ff;
+      --green: #55d6a0;
+      --red: #ff6d79;
+      --yellow: #f1c56d;
+      --radius: 17px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 70px;
+      min-height: 70px;
+      padding: 0 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(13, 21, 34, .96);
+      border-bottom: 1px solid var(--border);
+      z-index: 1000;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 39px;
+      height: 39px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .brand-sub {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+    }
+
+    .connection {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--yellow);
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .dot.online {
+      background: var(--green);
+    }
+
+    .dot.offline {
+      background: var(--red);
+    }
+
+    .clock {
+      color: #b6c4d9;
+      font-size: 13px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+    }
+
+    .map-area {
+      position: relative;
+      min-width: 0;
+      background: #101b2a;
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      background: #101b2a;
+    }
+
+    .map-heading {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      z-index: 500;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: rgba(13, 21, 34, .92);
+      backdrop-filter: blur(15px);
+      pointer-events: none;
+    }
+
+    .map-heading strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .map-heading span {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .map-controls {
+      position: absolute;
+      right: 18px;
+      top: 18px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: rgba(13, 21, 34, .94);
+      color: var(--text);
+      font-size: 17px;
+      backdrop-filter: blur(12px);
+    }
+
+    .map-btn:hover {
+      background: #1c2b41;
+    }
+
+    .map-note {
+      position: absolute;
+      bottom: 17px;
+      left: 17px;
+      z-index: 500;
+      max-width: 320px;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: rgba(13, 21, 34, .91);
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
+      pointer-events: none;
+    }
+
+    .sidebar {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+    }
+
+    .sidebar-header {
+      padding: 22px 20px 17px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 750;
+    }
+
+    .count {
+      min-width: 25px;
+      height: 25px;
+      padding: 0 8px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: rgba(112, 167, 255, .13);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 18px;
+      padding: 4px;
+      border-radius: 11px;
+      background: #0b1320;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 9px 5px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      transition: .2s;
+    }
+
+    .tab.active {
+      background: #1b2b42;
+      color: var(--text);
+    }
+
+    .search-wrap {
+      padding: 14px 17px 10px;
+    }
+
+    .search {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      outline: none;
+      background: #0b1320;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .search:focus {
+      border-color: rgba(112, 167, 255, .55);
+    }
+
+    .search::placeholder {
+      color: #66748a;
+    }
+
+    .feed {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 5px 17px 18px;
+    }
+
+    .feed::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .feed::-webkit-scrollbar-thumb {
+      border-radius: 10px;
+      background: #29364a;
+    }
+
+    .feed-card {
+      margin-bottom: 10px;
+      padding: 15px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel2);
+      animation: appear .25s ease;
+      transition: border-color .2s, transform .2s;
+    }
+
+    .feed-card:hover {
+      border-color: rgba(112, 167, 255, .3);
+      transform: translateY(-1px);
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+
+    .source-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #9eb4d2;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .3px;
+    }
+
+    .source-icon {
+      width: 23px;
+      height: 23px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: rgba(112, 167, 255, .13);
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    .card-date {
+      color: #74839a;
+      font-size: 10px;
+      white-space: nowrap;
+    }
+
+    .card-text {
+      color: #dce5f2;
+      font-size: 12px;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 13px;
+      padding-top: 11px;
+      border-top: 1px solid rgba(157, 180, 214, .08);
+    }
+
+    .card-id {
+      color: #687991;
+      font-size: 10px;
+    }
+
+    .open-source {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .open-source:hover {
+      text-decoration: underline;
+    }
+
+    .empty {
+      padding: 35px 15px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .empty-icon {
+      margin-bottom: 12px;
+      font-size: 27px;
+    }
+
+    .sidebar-footer {
+      padding: 13px 18px;
+      border-top: 1px solid var(--border);
+      color: #687991;
+      font-size: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-link {
+      color: #91baff;
+      text-decoration: none;
+    }
+
+    .leaflet-container {
+      font-family: Inter, sans-serif;
+    }
+
+    .leaflet-control-zoom a {
+      background: #111d2e !important;
+      color: white !important;
+      border-color: #29384d !important;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(10, 17, 28, .75) !important;
+      color: #8998ad !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: #91baff !important;
+    }
+
+    @media (max-width: 850px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-height: 100vh;
+        height: auto;
+      }
+
+      .topbar {
+        height: 62px;
+        min-height: 62px;
+        padding: 0 14px;
+      }
+
+      .brand-name {
+        font-size: 14px;
+      }
+
+      .brand-sub {
+        font-size: 9px;
+      }
+
+      .clock {
+        display: none;
+      }
+
+      .layout {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .map-area {
+        height: 43vh;
+        min-height: 290px;
+      }
+
+      .sidebar {
+        min-height: 500px;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .map-heading {
+        top: 12px;
+        left: 12px;
+      }
+
+      .map-controls {
+        top: 12px;
+        right: 12px;
+      }
+
+      .map-note {
+        bottom: 10px;
+        left: 10px;
+      }
+
+      .feed {
+        max-height: 600px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .connection span:last-child {
+        display: none;
+      }
+
+      .brand img {
+        width: 34px;
+        height: 34px;
+      }
+
+      .sidebar-header {
+        padding: 18px 15px 14px;
+      }
+
+      .feed, .search-wrap {
+        padding-left: 13px;
+        padding-right: 13px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 <div class="app">
 
-<header class="topbar">
- <div class="brand">
-  <img src="https://i.yapx.ru/ec0zX.png" alt="Логотип">
-  <div>
-   <b>РАДАР ЯРОСЛАВЛЬ</b>
-   <small>РЕГИОНАЛЬНАЯ ОБСТАНОВКА</small>
-  </div>
- </div>
- <div class="status"><i></i> ОБЩЕСТВЕННАЯ КАРТА</div>
- <div class="spacer"></div>
- <nav class="top-actions">
-  <a class="top-link" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">↗ Наш канал</a>
-  <a class="top-link" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">♡ Поддержать</a>
- </nav>
-</header>
-
-<main class="workspace">
- <div id="map" aria-label="Интерактивная карта регионов"></div>
-
- <aside class="rail left">
-
-  <section class="panel pad overview">
-   <div class="headrow">
-    <span class="eyebrow">Обзор</span>
-    <button class="close" aria-label="Свернуть" data-collapse="summary">×</button>
-   </div>
-   <h1>Обстановка региона</h1>
-   <p>Карта общественных сообщений и региональной информации. Данные отображаются только после проверки источников.</p>
-   <div class="big-number">
-    <strong id="summaryCount">—</strong>
-    <span>публикаций сообщества</span>
-   </div>
-   <div class="divider"></div>
-   <div class="stats">
-    <div class="stat"><b>06</b><small>регионов</small></div>
-    <div class="stat"><b>10</b><small>городов</small></div>
-    <div class="stat"><b id="sourceCount">—</b><small>публикаций</small></div>
-   </div>
-  </section>
-
-  <section class="panel pad">
-   <div class="headrow">
-    <span class="section-head">Категории сообщений</span>
-    <button class="close" data-collapse="categories" aria-label="Свернуть">×</button>
-   </div>
-   <div class="type-list">
-    <div class="type">Инфраструктура <b>—</b></div>
-    <div class="type">Погода <b>—</b></div>
-    <div class="type">Дороги <b>—</b></div>
-    <div class="type">Объявления <b>—</b></div>
-    <div class="type">Связь <b>—</b></div>
-    <div class="type">Другое <b>—</b></div>
-   </div>
-   <div class="note">Категории не являются статистикой событий.</div>
-  </section>
-
-  <section class="panel pad">
-   <div class="headrow">
-    <span class="section-head">Фильтры карты</span>
-    <span class="muted" style="font-size:9px">0 выбрано</span>
-   </div>
-   <div class="filters" id="filters">
-    <button class="chip active" data-filter="all">Все</button>
-    <button class="chip" data-filter="infra">Инфраструктура</button>
-    <button class="chip" data-filter="weather">Погода</button>
-    <button class="chip" data-filter="road">Дороги</button>
-    <button class="chip" data-filter="community">Объявления</button>
-   </div>
-  </section>
-
-  <section class="panel pad">
-   <div class="headrow">
-    <span class="section-head">Состояние сервиса</span>
-    <span class="muted" style="font-size:9px">ИНФО</span>
-   </div>
-   <div class="type-list">
-    <div class="type">Карта <b style="color:#73b79a">● доступна</b></div>
-    <div class="type">Telegram <b id="sourceState">проверка</b></div>
-    <div class="type">Обновление <b>60 сек.</b></div>
-    <div class="type">Геолокация <b>по запросу</b></div>
-   </div>
-   <div class="note">Публикации проходят автоматическую фильтрацию. Сайт не является официальной системой оповещения.</div>
-  </section>
-
-  <section class="panel pad">
-   <div class="headrow">
-    <span class="section-head">География охвата</span>
-    <span class="muted" style="font-size:9px">06 регионов</span>
-   </div>
-   <div class="region-list">
-    <div class="region selected" data-center="57.6261,39.8845" data-zoom="8">
-     <i class="region-dot"></i><div><b>Ярославская область</b><small>Основной регион</small></div><em>›</em>
+  <header class="topbar">
+    <div class="brand">
+      <img src="https://i.yapx.ru/ec0zX.png" alt="RADARESS">
+      <div>
+        <div class="brand-name">RADARESS</div>
+        <div class="brand-sub">Информационная система</div>
+      </div>
     </div>
-    <div class="region" data-center="59.2205,39.8915" data-zoom="7.5">
-     <i class="region-dot"></i><div><b>Вологодская область</b><small>Северный охват</small></div><em>›</em>
+
+    <div class="top-right">
+      <div class="connection">
+        <span class="dot" id="connectionDot"></span>
+        <span id="connectionText">Подключение...</span>
+      </div>
+      <div class="clock" id="clock">--:--:--</div>
     </div>
-    <div class="region" data-center="56.8587,35.9176" data-zoom="7.5">
-     <i class="region-dot"></i><div><b>Тверская область</b><small>Западный охват</small></div><em>›</em>
-    </div>
-    <div class="region" data-center="56.9972,40.9714" data-zoom="8">
-     <i class="region-dot"></i><div><b>Ивановская область</b><small>Восточный охват</small></div><em>›</em>
-    </div>
-    <div class="region" data-center="56.129,40.4066" data-zoom="7.5">
-     <i class="region-dot"></i><div><b>Владимирская область</b><small>Юго-восточный охват</small></div><em>›</em>
-    </div>
-    <div class="region" data-center="55.7558,37.6173" data-zoom="7">
-     <i class="region-dot"></i><div><b>Московская область</b><small>Юго-западный охват</small></div><em>›</em>
-    </div>
-   </div>
-  </section>
- </aside>
+  </header>
 
- <nav class="toolbar">
-  <div class="toolgroup">
-   <button class="tool active" id="nowTab">Сейчас</button>
-   <button class="tool" id="historyTab">История</button>
-   <button class="tool" id="nearTab">Рядом со мной</button>
-  </div>
-  <div class="toolbar-space"></div>
-  <button class="mapbtn" id="themeBtn">☼ Светлая</button>
-  <button class="mapbtn" id="fitBtn">Весь охват</button>
- </nav>
+  <main class="layout">
 
- <aside class="rail right">
+    <section class="map-area">
+      <div id="map"></div>
 
-  <section class="panel pad">
-   <div class="headrow">
-    <span class="eyebrow" id="feedTitle">Публикации канала</span>
-    <span class="telegram-status" id="telegramStatus">Подключение</span>
-   </div>
-   <div id="feedList" class="feed">
-    <div class="empty">Загружаем публикации сообщества…</div>
-   </div>
-   <a class="telegram-link" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">
-    Открыть Telegram-канал ↗
-   </a>
-   <div class="note">Показываются только общие общественные объявления. Оперативные сведения о военной активности автоматически исключаются.</div>
-  </section>
+      <div class="map-heading">
+        <strong>Ярославская область</strong>
+        <span>Информационная карта региона</span>
+      </div>
 
-  <section class="panel pad">
-   <div class="headrow">
-    <span class="section-head">Активность по времени</span>
-    <span class="muted" style="font-size:9px">30 дней</span>
-   </div>
-   <div class="mini-bars" style="display:flex;align-items:end;gap:5px;height:54px;margin-top:12px">
-    <i style="height:16%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:25%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:19%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:34%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:23%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:41%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:28%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:17%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:30%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:22%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:38%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-    <i style="height:20%;flex:1;background:#28658b;border-radius:3px 3px 0 0"></i>
-   </div>
-   <div class="note">Демонстрационный блок. Не является реальной статистикой.</div>
-  </section>
+      <div class="map-controls">
+        <button class="map-btn" id="zoomIn" title="Приблизить">＋</button>
+        <button class="map-btn" id="zoomOut" title="Отдалить">−</button>
+        <button class="map-btn" id="resetMap" title="Вернуть область">⌖</button>
+      </div>
 
-  <section class="panel pad">
-   <div class="section-head">Полезно знать</div>
-   <div class="feed">
-    <div class="feed-item">
-     <i class="feed-mark"></i>
-     <div><b>Проверяйте источник</b><small>Сверяйте важные сообщения с официальными уведомлениями региона.</small></div>
-    </div>
-    <div class="feed-item">
-     <i class="feed-mark"></i>
-     <div><b>Берегите личные данные</b><small>Не размещайте адреса проживания, телефоны и документы.</small></div>
-    </div>
-    <div class="feed-item">
-     <i class="feed-mark"></i>
-     <div><b>Экстренная ситуация</b><small>Обращайтесь в службы 112, а не полагайтесь только на карту.</small></div>
-    </div>
-   </div>
-  </section>
+      <div class="map-note">
+        Карта предназначена для общего географического ориентирования.
+        Данные о местоположении объектов и угроз в реальном времени не отображаются.
+      </div>
+    </section>
 
-  <section class="panel pad">
-   <div class="section-head">Легенда</div>
-   <div class="type-list">
-    <div class="type"><span>Центр региона</span><b>●</b></div>
-    <div class="type"><span>Крупный город</span><b>●</b></div>
-    <div class="type"><span>Основной город</span><b>●</b></div>
-   </div>
-  </section>
+    <aside class="sidebar">
 
-  <section class="panel pad">
-   <div class="eyebrow">О проекте</div>
-   <p class="note" style="font-size:10px;margin:7px 0 10px">Новости, объявления и публикации проекта — в официальном канале.</p>
-   <a class="cta" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">Открыть наш канал ↗</a>
-  </section>
+      <div class="sidebar-header">
+        <div class="section-title">
+          <h2>Лента публикаций</h2>
+          <span class="count" id="feedCount">0</span>
+        </div>
 
-  <section class="panel pad">
-   <div class="eyebrow">Поддержать проект</div>
-   <p class="note" style="font-size:10px;margin:7px 0 10px">Ваша поддержка помогает развивать региональную карту.</p>
-   <a class="cta" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">Поддержать ♡</a>
-  </section>
+        <div class="tabs">
+          <button class="tab active" data-tab="all">Все</button>
+          <button class="tab" data-tab="today">Сегодня</button>
+          <button class="tab" data-tab="source">Источник</button>
+        </div>
+      </div>
 
- </aside>
+      <div class="search-wrap">
+        <input
+          class="search"
+          id="searchInput"
+          type="search"
+          placeholder="Поиск по публикациям..."
+          autocomplete="off"
+        >
+      </div>
 
- <div class="map-foot">
-  <span class="pill"><b>Информационная карта</b> · региональный обзор</span>
-  <span class="pill" id="clock">—</span>
- </div>
-</main>
+      <div class="feed" id="feed">
+        <div class="empty">
+          <div class="empty-icon">◌</div>
+          Загружаем публикации...
+        </div>
+      </div>
+
+      <footer class="sidebar-footer">
+        <span id="lastUpdate">Ожидание данных</span>
+        <a
+          class="footer-link"
+          href="https://t.me/radar_yaroslavl_76"
+          target="_blank"
+          rel="noopener"
+        >Telegram ↗</a>
+      </footer>
+
+    </aside>
+  </main>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
 (() => {
- "use strict";
+  "use strict";
 
- const API_URL = "https://empty-base-a808.ffdfdfd44242ddd.workers.dev/api/public";
- const REFRESH_INTERVAL = 60000;
+  const API_URL =
+    "https://empty-base-a808.ffdfdfd44242ddd.workers.dev/api/public";
 
- const root = document.getElementById("map");
+  const REFRESH_INTERVAL = 60 * 1000;
 
- if (!window.L) {
-  root.innerHTML = '<div style="padding:40px;color:white">Карта временно недоступна. Обновите страницу.</div>';
-  return;
- }
+  const map = L.map("map", {
+    zoomControl: false,
+    scrollWheelZoom: true
+  }).setView([57.6261, 39.8845], 8);
 
- // Карта
- const map = L.map("map", {
-  zoomControl:false,
-  scrollWheelZoom:true,
-  preferCanvas:true,
-  zoomAnimation:true,
-  fadeAnimation:true,
-  attributionControl:true
- }).setView([57.15,38.55],6);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+  }).addTo(map);
 
- L.control.zoom({position:"bottomright"}).addTo(map);
- map.attributionControl.setPrefix(false);
-
- const tiles = L.tileLayer(
-  "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  {
-   maxZoom:19,
-   attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',
-   crossOrigin:true
-  }
- );
-
- tiles.addTo(map);
-
- const places = [
-  ["Ярославль",57.6261,39.8845,1],
-  ["Рыбинск",58.0485,38.8584],
-  ["Вологда",59.2205,39.8915],
-  ["Череповец",59.1269,37.9092],
-  ["Тверь",56.8587,35.9176],
-  ["Ржев",56.2629,34.3285],
-  ["Иваново",56.9972,40.9714],
-  ["Кострома",57.7679,40.9269],
-  ["Владимир",56.129,40.4066],
-  ["Москва",55.7558,37.6173]
- ];
-
- const centers = [
-  ["Ярославская область",57.78,39.4],
-  ["Вологодская область",59.25,39.1],
-  ["Тверская область",56.85,35.8],
-  ["Ивановская область",57.05,41.2],
-  ["Владимирская область",56.05,40.5],
-  ["Московская область",55.5,37.2]
- ];
-
- const cityLayer = L.layerGroup().addTo(map);
- const regionLayer = L.layerGroup().addTo(map);
-
- places.forEach(([name,lat,lon,main]) => {
-  L.circleMarker([lat,lon],{
-   radius:main ? 7 : 5,
-   color:"#e9eef2",
-   weight:1.5,
-   fillColor:main ? "#d99a58" : "#398bc4",
-   fillOpacity:1
-  }).bindTooltip(name,{
-   direction:"top",
-   className:"map-label" + (main ? " main" : "")
-  }).addTo(cityLayer);
- });
-
- centers.forEach(([name,lat,lon]) => {
-  L.circleMarker([lat,lon],{
-   radius:4,
-   color:"#f0d7bc",
-   weight:1,
-   fillColor:"#d99a58",
-   fillOpacity:1
-  }).bindTooltip(name,{
-   direction:"top",
-   className:"map-label"
-  }).addTo(regionLayer);
- });
-
- const bounds = L.latLngBounds([[54.9,33.9],[60.1,43.0]]);
-
- function fit(){
-  map.fitBounds(bounds,{
-   padding:[55,55],
-   maxZoom:7,
-   animate:true,
-   duration:.9
+  document.getElementById("zoomIn").addEventListener("click", () => {
+    map.zoomIn();
   });
- }
 
- fit();
-
- document.getElementById("fitBtn").onclick = fit;
-
- // Переключение регионов
- document.querySelectorAll(".region").forEach(el => {
-  el.onclick = () => {
-   const [lat,lon] = el.dataset.center.split(",").map(Number);
-
-   map.flyTo([lat,lon],Number(el.dataset.zoom),{
-    duration:.9
-   });
-
-   document.querySelectorAll(".region").forEach(x => {
-    x.classList.toggle("selected",x === el);
-   });
-  };
- });
-
- // Геолокация
- function showGeoMessage(message){
-  const feed = document.getElementById("feedList");
-  feed.replaceChildren();
-
-  const el = document.createElement("div");
-  el.className = "empty";
-  el.textContent = message;
-  feed.appendChild(el);
- }
-
- document.getElementById("nearTab").onclick = () => {
-  switchTab("nearTab","РЯДОМ");
-
-  if (!navigator.geolocation) {
-   showGeoMessage("Браузер не поддерживает геолокацию.");
-   return;
-  }
-
-  navigator.geolocation.getCurrentPosition(
-   pos => map.flyTo(
-    [pos.coords.latitude,pos.coords.longitude],
-    11,
-    {duration:1}
-   ),
-   () => showGeoMessage(
-    "Не удалось получить геопозицию. Разрешите доступ к местоположению в браузере."
-   ),
-   {
-    enableHighAccuracy:false,
-    timeout:8000,
-    maximumAge:60000
-   }
-  );
- };
-
- // Telegram
- const feed = document.getElementById("feedList");
- const telegramStatus = document.getElementById("telegramStatus");
- const sourceState = document.getElementById("sourceState");
- const summaryCount = document.getElementById("summaryCount");
- const sourceCount = document.getElementById("sourceCount");
-
- let currentItems = [];
- let currentTab = "nowTab";
- let currentFilter = "all";
-
- /*
-  * Фильтр исключает оперативные сведения о военной активности.
-  * На сайте остаются только общие общественные объявления.
-  */
- function isSafePublicPost(text){
-  if (typeof text !== "string" || !text.trim()) return false;
-
-  const blocked = [
-   /\bбпла\b/i,
-   /беспилот/i,
-   /дрон/i,
-   /пво/i,
-   /противовоздуш/i,
-   /ракета/i,
-   /ракетн/i,
-   /военн/i,
-   /авиац/i,
-   /истребител/i,
-   /боев/i,
-   /вооруж[её]н/i,
-   /траектор/i,
-   /координат/i,
-   /маршрут/i,
-   /подл[её]т/i,
-   /перехват/i,
-   /сбит/i,
-   /обнаружен/i,
-   /цель\b/i,
-   /целей/i,
-   /атака/i,
-   /атак[ауе]/i,
-   /удар/i,
-   /обстрел/i,
-   /угроз/i,
-   /опасност/i,
-   /работает пво/i,
-   /средств поражения/i,
-   /летательн/i,
-   /в небе/i,
-   /воздушн.{0,20}тревог/i,
-   /режим.{0,20}беспилот/i,
-   /экстренн.{0,20}оповещ/i,
-   /расположен.{0,20}объект/i
-  ];
-
-  return !blocked.some(pattern => pattern.test(text));
- }
-
- function formatDate(value){
-  if (!value) return "Дата неизвестна";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Дата неизвестна";
-
-  return date.toLocaleString("ru-RU",{
-   day:"2-digit",
-   month:"2-digit",
-   hour:"2-digit",
-   minute:"2-digit"
+  document.getElementById("zoomOut").addEventListener("click", () => {
+    map.zoomOut();
   });
- }
 
- function setTelegramStatus(state,message){
-  telegramStatus.className = "telegram-status " + state;
-  telegramStatus.textContent = message;
-
-  sourceState.textContent =
-   state === "online" ? "доступен" :
-   state === "offline" ? "ошибка" :
-   "проверка";
- }
-
- function showEmpty(message){
-  feed.replaceChildren();
-
-  const el = document.createElement("div");
-  el.className = "empty";
-  el.textContent = message;
-
-  feed.appendChild(el);
- }
-
- function renderPosts(){
-  feed.replaceChildren();
-
-  if (currentTab === "nearTab"){
-   showEmpty("Для просмотра публикаций рядом с вами используйте кнопку геолокации. Лента не показывает оперативные отметки.");
-   return;
-  }
-
-  let items = currentItems;
-
-  if (currentFilter !== "all"){
-   items = items.filter(item => {
-    const text = item.text.toLowerCase();
-
-    if (currentFilter === "infra")
-     return /инфраструктур|электричеств|водоснабжен|отключен|ремонт/.test(text);
-
-    if (currentFilter === "weather")
-     return /погод|дожд|снег|мороз|температур|ветер/.test(text);
-
-    if (currentFilter === "road")
-     return /дорог|перекрыт|ремонт дорог|транспорт|движени/.test(text);
-
-    if (currentFilter === "community")
-     return /объявлен|мероприят|встреч|праздник|чат|сообществ/.test(text);
-
-    return true;
-   });
-  }
-
-  if (!items.length){
-   showEmpty("Подходящих публикаций пока нет.");
-   return;
-  }
-
-  items.slice(0,15).forEach(item => {
-   const article = document.createElement("article");
-   article.className = "telegram-post";
-
-   const date = document.createElement("time");
-   date.textContent = formatDate(item.publishedAt);
-
-   const text = document.createElement("p");
-   text.textContent = item.text;
-
-   article.append(date,text);
-   feed.appendChild(article);
+  document.getElementById("resetMap").addEventListener("click", () => {
+    map.setView([57.6261, 39.8845], 8);
   });
- }
 
- async function loadTelegramPosts(){
-  try{
-   const response = await fetch(API_URL,{
-    method:"GET",
-    cache:"no-store",
-    headers:{
-     "Accept":"application/json"
+  let posts = [];
+  let activeTab = "all";
+  let loading = false;
+  let lastSuccessfulUpdate = null;
+
+  const feed = document.getElementById("feed");
+  const count = document.getElementById("feedCount");
+  const searchInput = document.getElementById("searchInput");
+
+  function updateClock() {
+    document.getElementById("clock").textContent =
+      new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Europe/Moscow",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(new Date()) + " МСК";
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  function setConnection(status, message) {
+    const dot = document.getElementById("connectionDot");
+    const text = document.getElementById("connectionText");
+
+    dot.className = "dot " + status;
+    text.textContent = message;
+  }
+
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
+  }
+
+  function formatDate(value) {
+    if (!value) return "Дата неизвестна";
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "Дата неизвестна";
     }
-   });
 
-   if (!response.ok){
-    throw new Error("HTTP " + response.status);
-   }
+    return new Intl.DateTimeFormat("ru-RU", {
+      timeZone: "Europe/Moscow",
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(date);
+  }
 
-   const data = await response.json();
+  function isToday(value) {
+    if (!value) return false;
 
-   if (!data || !data.ok || !Array.isArray(data.items)){
-    throw new Error("Некорректный ответ источника");
-   }
+    const date = new Date(value);
 
-   currentItems = data.items
-    .filter(item => item && isSafePublicPost(item.text))
-    .sort((a,b) => {
-     return new Date(b.publishedAt || 0) -
-            new Date(a.publishedAt || 0);
+    if (Number.isNaN(date.getTime())) return false;
+
+    const today = new Date();
+
+    return date.toLocaleDateString("ru-RU", {
+      timeZone: "Europe/Moscow"
+    }) === today.toLocaleDateString("ru-RU", {
+      timeZone: "Europe/Moscow"
     });
-
-   summaryCount.textContent = currentItems.length;
-   sourceCount.textContent = currentItems.length;
-
-   setTelegramStatus("online","Источник доступен");
-   renderPosts();
-
-  }catch(error){
-   console.error("Telegram feed:",error);
-
-   setTelegramStatus("offline","Нет соединения");
-
-   if (!currentItems.length){
-    showEmpty("Не удалось получить публикации. Проверяем соединение автоматически.");
-   }
-  }
- }
-
- // Вкладки
- function switchTab(id,label){
-  currentTab = id;
-
-  document.querySelectorAll(".tool").forEach(button => {
-   button.classList.toggle("active",button.id === id);
-  });
-
-  document.getElementById("feedMode").textContent = label;
-  document.getElementById("feedTitle").textContent =
-   id === "historyTab" ? "История публикаций" :
-   id === "nearTab" ? "Рядом со мной" :
-   "Публикации канала";
-
-  renderPosts();
- }
-
- document.getElementById("nowTab").onclick = () => {
-  switchTab("nowTab","СЕЙЧАС");
- };
-
- document.getElementById("historyTab").onclick = () => {
-  switchTab("historyTab","ИСТОРИЯ");
- };
-
- // Фильтры
- document.querySelectorAll("[data-filter]").forEach(button => {
-  button.onclick = () => {
-   document.querySelectorAll("[data-filter]").forEach(item => {
-    item.classList.toggle("active",item === button);
-   });
-
-   currentFilter = button.dataset.filter;
-   renderPosts();
-  };
- });
-
- // Тема
- const themeKey = "radar-theme-v2";
-
- if (!localStorage.getItem(themeKey)){
-  localStorage.setItem(themeKey,"dark");
- }
-
- let light = localStorage.getItem(themeKey) === "light";
-
- function applyTheme(){
-  document.body.dataset.theme = light ? "light" : "dark";
-
-  const pane = document.querySelector(".leaflet-tile-pane");
-
-  if (pane){
-   pane.style.filter = light
-    ? "none"
-    : "invert(1) hue-rotate(180deg) brightness(.78) contrast(.9) saturate(.72)";
   }
 
-  const button = document.getElementById("themeBtn");
+  function safeSource(value) {
+    try {
+      const url = new URL(value);
 
-  button.textContent = light ? "◐ Тёмная" : "☼ Светлая";
-  button.setAttribute("aria-pressed",String(light));
+      if (url.protocol !== "https:") return null;
+      if (url.hostname !== "t.me") return null;
 
-  document.querySelector('meta[name="theme-color"]').content =
-   light ? "#f8fafc" : "#090e14";
- }
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
 
- applyTheme();
+  function renderPosts() {
+    const query = searchInput.value.trim().toLowerCase();
 
- document.getElementById("themeBtn").onclick = () => {
-  light = !light;
+    let filtered = [...posts];
 
-  localStorage.setItem(themeKey,light ? "light" : "dark");
-  applyTheme();
- };
+    if (activeTab === "today") {
+      filtered = filtered.filter(post => isToday(post.publishedAt));
+    }
 
- // Сворачивание панелей
- document.querySelectorAll("[data-collapse]").forEach(button => {
-  button.onclick = () => {
-   const section = button.closest(".panel");
-   const body = [...section.children].filter(
-    element => element !== button.parentElement
-   );
+    if (activeTab === "source") {
+      filtered = filtered.filter(post => safeSource(post.source));
+    }
 
-   const hidden = section.dataset.closed !== "1";
+    if (query) {
+      filtered = filtered.filter(post =>
+        String(post.text || "").toLowerCase().includes(query)
+      );
+    }
 
-   body.forEach(element => {
-    element.style.display = hidden ? "none" : "";
-   });
+    count.textContent = filtered.length;
 
-   section.dataset.closed = hidden ? "1" : "0";
-   button.textContent = hidden ? "+" : "×";
-  };
- });
+    if (!filtered.length) {
+      feed.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">⌕</div>
+          <strong>Публикации не найдены</strong><br>
+          Попробуйте изменить поисковый запрос или фильтр.
+        </div>
+      `;
+      return;
+    }
 
- // Часы
- function tick(){
-  const time = new Date().toLocaleTimeString("ru-RU",{
-   hour:"2-digit",
-   minute:"2-digit",
-   second:"2-digit"
+    feed.innerHTML = filtered.map(post => {
+      const source = safeSource(post.source);
+      const text = escapeHTML(post.text || "Без текста");
+
+      return `
+        <article class="feed-card">
+          <div class="card-top">
+            <div class="source-label">
+              <span class="source-icon">Т</span>
+              РАДАР ЯРОСЛАВЛЬ
+            </div>
+            <time class="card-date">
+              ${escapeHTML(formatDate(post.publishedAt))}
+            </time>
+          </div>
+
+          <div class="card-text">${text}</div>
+
+          <div class="card-bottom">
+            <span class="card-id">
+              ${post.id ? "#" + escapeHTML(post.id) : "Публикация"}
+            </span>
+
+            ${
+              source
+                ? `<a class="open-source"
+                     href="${escapeHTML(source)}"
+                     target="_blank"
+                     rel="noopener noreferrer">
+                     Открыть источник ↗
+                   </a>`
+                : ""
+            }
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function loadFeed() {
+    if (loading) return;
+
+    loading = true;
+    setConnection("", "Обновление...");
+
+    try {
+      const response = await fetch(API_URL, {
+        method: "GET",
+        cache: "no-store",
+        headers: {
+          "Accept": "application/json"
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      const data = await response.json();
+
+      if (!data || data.ok !== true || !Array.isArray(data.items)) {
+        throw new Error("Некорректный ответ API");
+      }
+
+      posts = data.items
+        .filter(item => item && typeof item === "object")
+        .map(item => ({
+          id: item.id,
+          text: String(item.text || ""),
+          publishedAt: item.publishedAt || null,
+          source: item.source || null
+        }))
+        .sort((a, b) => {
+          return new Date(b.publishedAt || 0) -
+                 new Date(a.publishedAt || 0);
+        });
+
+      lastSuccessfulUpdate = new Date();
+
+      renderPosts();
+      setConnection("online", "Источник подключён");
+
+      document.getElementById("lastUpdate").textContent =
+        "Обновлено: " +
+        new Intl.DateTimeFormat("ru-RU", {
+          timeZone: "Europe/Moscow",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        }).format(lastSuccessfulUpdate);
+
+    } catch (error) {
+      console.error("RADARESS API:", error);
+
+      setConnection("offline", "Нет соединения");
+
+      if (!posts.length) {
+        feed.innerHTML = `
+          <div class="empty">
+            <div class="empty-icon">⚠</div>
+            <strong>Не удалось загрузить публикации</strong><br>
+            Проверьте подключение к API и попробуйте обновить страницу.
+          </div>
+        `;
+      }
+
+      document.getElementById("lastUpdate").textContent =
+        "Ошибка обновления";
+    } finally {
+      loading = false;
+    }
+  }
+
+  document.querySelectorAll(".tab").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      activeTab = button.dataset.tab;
+
+      renderPosts();
+    });
   });
 
-  document.getElementById("clock").textContent = "Время · " + time;
- }
+  searchInput.addEventListener("input", renderPosts);
 
- tick();
- setInterval(tick,1000);
-
- // Обновление карты при изменении размера
- let resizeTimer;
-
- window.addEventListener("resize",() => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => map.invalidateSize(),120);
- });
-
- setTimeout(() => map.invalidateSize(),250);
-
- // Первичная загрузка и автоматическое обновление
- loadTelegramPosts();
- setInterval(loadTelegramPosts,REFRESH_INTERVAL);
+  loadFeed();
+  setInterval(loadFeed, REFRESH_INTERVAL);
 
 })();
 </script>
 </body>
 </html>
+```
