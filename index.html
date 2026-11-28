@@ -1,143 +1,73 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111214">
-<meta name="description" content="Радар Ярославль — интерактивная обзорная карта регионов.">
-<title>Радар Ярославль — карта регионов</title>
-<link rel="preconnect" href="https://basemaps.cartocdn.com">
-<link rel="preconnect" href="https://unpkg.com">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11151b"><meta name="description" content="Радар Ярославль — обзорная карта центральной части России.">
+<meta property="og:title" content="Радар Ярославль"><meta property="og:description" content="Региональная обзорная карта."><meta property="og:image" content="https://awesome371828.github.io/radarbpla/assets/radar-yaroslavl.jpg">
+<link rel="icon" type="image/jpeg" href="assets/radar-yaroslavl.jpg"><link rel="apple-touch-icon" href="assets/radar-yaroslavl.jpg">
+<link rel="preconnect" href="https://tile.openstreetmap.org"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Радар Ярославль</title>
 <style>
-:root{color-scheme:dark;--bg:#111214;--panel:#1b1c1f;--panel2:#242528;--line:#34363a;--text:#f0f1f2;--muted:#858990;--soft:#b7bbc1;--blue:#3d91cf;--blue2:#2675b2;--amber:#c18a59;--red:#ef626b;--green:#73b99b}
-*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{overflow:hidden}button,a{font:inherit}button{color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
-.app{height:100%;display:grid;grid-template-rows:58px minmax(0,1fr);background:#111214}
-.topbar{z-index:900;display:flex;align-items:center;gap:15px;padding:0 18px;background:rgba(22,23,26,.97);border-bottom:1px solid #303236;box-shadow:0 5px 24px #0005}
-.brand{display:flex;align-items:center;gap:10px;min-width:215px}.brandmark{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe15a,#f3a927);border:2px solid #e34d43;color:#171717;font-size:17px;font-weight:950;box-shadow:0 0 0 3px #f4b52a18}.brandname{font-size:13px;font-weight:900;letter-spacing:.11em}.brandname small{display:block;color:#858b94;font-size:8px;letter-spacing:.2em;margin-top:1px}.mode{display:flex;align-items:center;gap:8px;border:1px solid #393c41;background:#24262a;padding:7px 11px;border-radius:18px;color:#c3c6cb;font-size:10px;font-weight:700}.mode i{width:7px;height:7px;border-radius:50%;background:#79b79a;box-shadow:0 0 0 4px #79b79a20}.spacer{flex:1}.top-actions{display:flex;gap:8px}.top-link,.icon-btn{border:1px solid #3b3e43;background:#24262a;border-radius:18px;padding:8px 12px;color:#d9dce0;font-size:10px;font-weight:750;transition:.2s}.top-link:hover,.icon-btn:hover{background:#303338;border-color:#62666d;transform:translateY(-1px)}
-.workspace{position:relative;min-height:0;overflow:hidden;background:#171819}#map{position:absolute;inset:0;background:#1c1d1f}.leaflet-container{background:#1c1d1f;font:inherit}.leaflet-control-attribution{background:#17191bd9!important;color:#858b92!important;font-size:9px!important;padding:2px 6px!important}.leaflet-control-attribution a{color:#aeb8c2!important}.leaflet-bar{border:1px solid #484b50!important;border-radius:7px!important;overflow:hidden;box-shadow:0 5px 18px #0006!important}.leaflet-bar a{background:#202226!important;color:#e5e7ea!important;border-color:#3a3d42!important}.leaflet-bar a:hover{background:#30343a!important}
-.float{position:absolute;z-index:500;pointer-events:none}.float>*{pointer-events:auto}.left-rail{left:12px;top:12px;bottom:12px;width:286px;display:flex;flex-direction:column;gap:9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#45484d transparent}.right-rail{right:12px;bottom:12px;width:238px;display:flex;flex-direction:column;gap:9px}.card{background:rgba(27,28,31,.96);border:1px solid #3a3c40;border-radius:15px;box-shadow:0 10px 35px #0006;backdrop-filter:blur(14px);animation:cardIn .55s cubic-bezier(.2,.7,.2,1) both}.card-pad{padding:14px}.eyebrow{color:#858b93;font-size:9px;font-weight:900;letter-spacing:.17em;text-transform:uppercase}.overview h1{font-size:21px;line-height:1.08;letter-spacing:-.045em;margin:8px 0 5px;font-weight:850}.overview p{font-size:10px;color:#a0a5ac;margin:0;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:13px}.metric{background:#24262a;border:1px solid #393c41;border-radius:9px;padding:8px 9px}.metric strong{display:block;font-size:20px;line-height:1.05;font-weight:850}.metric span{display:block;color:#9298a0;font-size:9px;margin-top:4px}
-.section-head{display:flex;align-items:center;justify-content:space-between;padding:1px 3px 7px;color:#9298a0;font-size:9px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}.section-head em{font-style:normal;color:#6f747b;letter-spacing:0}.region-list{padding:4px 12px}.region{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid #37393d;cursor:pointer;transition:background .2s,padding .2s}.region:last-child{border-bottom:0}.region:hover,.region.selected{background:#ffffff08;padding-left:5px}.region-dot{width:10px;height:10px;border:2px solid #e7a65d;border-radius:50%;box-shadow:0 0 0 4px #e7a65d1c;flex:none}.region.selected .region-dot{background:#e7a65d}.region b{font-size:11px;font-weight:750}.region small{display:block;color:#858b93;font-size:9px;margin-top:2px}.region-arrow{margin-left:auto;color:#737980;font-size:13px}
-.layers{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #42454a;background:#292b2f;border-radius:18px;padding:7px 10px;color:#c3c7cc;font-size:9px;font-weight:750;transition:.2s}.chip:hover{border-color:#747980;background:#33363b}.chip.active{background:#23435b;border-color:#367fb0;color:#e5f4ff;box-shadow:inset 0 0 0 1px #367fb044}.layer-card{padding:12px}
-.map-toolbar{position:absolute;z-index:510;top:13px;left:318px;right:264px;display:flex;align-items:center;gap:6px;pointer-events:none}.map-toolbar>*{pointer-events:auto}.tool-group{display:flex;gap:5px;padding:4px;background:rgba(25,26,29,.92);border:1px solid #3b3d42;border-radius:22px;box-shadow:0 6px 22px #0005;backdrop-filter:blur(12px)}.tool{border:0;background:transparent;color:#c4c7cc;padding:8px 12px;border-radius:18px;font-size:10px;font-weight:800;white-space:nowrap;transition:.2s}.tool:hover{background:#ffffff10;color:#fff}.tool.active{background:#3989d0;color:white;box-shadow:0 3px 12px #2479c455}.toolbar-spacer{flex:1}.map-action{border:1px solid #44474d;background:rgba(29,30,33,.94);border-radius:18px;padding:9px 12px;font-size:10px;font-weight:750;color:#e0e2e5;box-shadow:0 6px 20px #0004;backdrop-filter:blur(12px);white-space:nowrap;transition:.2s}.map-action:hover{border-color:#73777e;background:#33363a}
-.map-title{position:absolute;z-index:510;left:318px;top:74px;padding:10px 13px;border:1px solid #44474b;border-radius:9px;background:rgba(26,27,30,.9);box-shadow:0 7px 22px #0005;backdrop-filter:blur(12px)}.map-title strong{display:block;font-size:11px;letter-spacing:.06em}.map-title span{display:block;color:#9da2a9;font-size:9px;margin-top:3px}
-.legend{padding:13px 14px}.legend-title{font-size:9px;color:#92979e;font-weight:900;letter-spacing:.15em;margin-bottom:8px}.legend-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #393b3f;color:#c5c8cd;font-size:10px}.legend-row:last-child{border:0}.legend-dot{width:11px;height:11px;border:2px solid #f4f4f4;border-radius:50%;background:#d88b43;box-shadow:0 0 0 3px #d88b4328;flex:none}.legend-dot.city{background:#438fc2;box-shadow:0 0 0 3px #438fc228}.legend-dot.main{width:13px;height:13px;background:#3c9bdb;box-shadow:0 0 0 4px #3c9bdb2c}
-.project-card{padding:13px}.project-card h2{font-size:12px;margin:0 0 5px}.project-card p{font-size:10px;line-height:1.5;color:#9da3aa;margin:0 0 10px}.project-link{display:block;text-align:center;padding:9px;border-radius:8px;background:#2c78ad;border:1px solid #4598cf;color:#fff;font-size:10px;font-weight:850;transition:.2s}.project-link:hover{background:#398ec9;transform:translateY(-1px)}.map-foot{position:absolute;z-index:510;left:318px;bottom:13px;display:flex;gap:7px;align-items:center}.foot-pill{padding:7px 10px;border:1px solid #3d4045;border-radius:18px;background:#1b1c1fe8;color:#9da3aa;font-size:9px;box-shadow:0 4px 15px #0004}.foot-pill b{color:#e0e2e5}
-.region-label{background:#202226eF;border:1px solid #b47d4d;border-radius:5px;color:#f1e4d7;padding:4px 7px;font-size:10px;font-weight:800;box-shadow:0 3px 12px #0008}.city-label{background:#1c2025ed;border:1px solid #51565d;border-radius:5px;color:#e9edf0;padding:3px 6px;font-size:10px;font-weight:700;box-shadow:0 3px 12px #0008}
-.map-error{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#c5c9ce;background:#1b1c1f;z-index:10}.map-error b{display:block;color:#fff;margin-bottom:6px}
-@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes markerPulse{0%,100%{box-shadow:0 0 0 0 #e7a65d33}50%{box-shadow:0 0 0 8px #e7a65d00}}
-.region-dot{animation:markerPulse 3.2s ease-in-out infinite}
-@media(max-width:1050px){.right-rail{display:none}.map-toolbar{right:14px}.map-title{right:14px}.map-foot{right:14px}}
-@media(max-width:720px){body{overflow:auto}.app{height:auto;min-height:100%;grid-template-rows:54px auto}.topbar{padding:0 10px;gap:8px}.brand{min-width:0;gap:8px}.brandmark{width:30px;height:30px}.brandname{font-size:10px}.brandname small{font-size:7px}.mode{display:none}.top-link{font-size:9px;padding:7px 9px}.workspace{height:calc(100vh - 54px);min-height:560px}.left-rail{left:8px;top:8px;bottom:8px;width:min(245px,68vw);gap:7px}.card-pad{padding:11px}.overview h1{font-size:18px}.metric strong{font-size:17px}.region{min-height:42px}.region b{font-size:10px}.map-toolbar{left:262px;top:8px;right:8px;overflow-x:auto;scrollbar-width:none}.map-toolbar::-webkit-scrollbar{display:none}.tool-group{flex:none}.tool{padding:7px 9px;font-size:9px}.map-title{display:none}.map-foot{left:auto;right:8px;bottom:8px}.foot-pill{font-size:8px}.leaflet-bottom{bottom:0}.map-legend{display:none}}
-@media(max-width:430px){.left-rail{width:218px}.map-toolbar{left:234px}.top-link{padding:7px}.brandname{letter-spacing:.06em}.brand{gap:6px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-</style>
-</head>
-<body>
-<div class="app">
-<header class="topbar">
- <div class="brand"><div class="brandmark">Р</div><div class="brandname">РАДАР ЯРОСЛАВЛЬ<small>РЕГИОНАЛЬНАЯ КАРТА</small></div></div>
- <div class="mode"><i></i> ИНФОРМАЦИОННЫЙ ОБЗОР</div><div class="spacer"></div>
- <nav class="top-actions"><a class="top-link" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">↗ Наш канал</a><a class="top-link" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">♡ Поддержать</a></nav>
-</header>
-<main class="workspace">
- <div id="map" aria-label="Интерактивная обзорная карта регионов"></div>
- <div class="float left-rail">
-  <section class="card overview card-pad">
-   <div class="eyebrow">Обзор проекта</div><h1>Радар Ярославль</h1><p>Региональная карта центральной части России. География проекта и крупные города.</p>
-   <div class="metrics"><div class="metric"><strong>06</strong><span>регионов охвата</span></div><div class="metric"><strong>10</strong><span>городов на карте</span></div></div>
-  </section>
-  <section class="card card-pad">
-   <div class="section-head">География проекта <em>01 / 06</em></div>
-   <div class="region-list">
-    <div class="region selected" data-center="57.6261,39.8845" data-zoom="8"><i class="region-dot"></i><div><b>Ярославская область</b><small>Основной регион</small></div><span class="region-arrow">›</span></div>
-    <div class="region" data-center="59.2205,39.8915" data-zoom="7.5"><i class="region-dot"></i><div><b>Вологодская область</b><small>Севернее основного региона</small></div><span class="region-arrow">›</span></div>
-    <div class="region" data-center="56.8587,35.9176" data-zoom="7.5"><i class="region-dot"></i><div><b>Тверская область</b><small>Западнее основного региона</small></div><span class="region-arrow">›</span></div>
-    <div class="region" data-center="56.9972,40.9714" data-zoom="8"><i class="region-dot"></i><div><b>Ивановская область</b><small>Восточнее основного региона</small></div><span class="region-arrow">›</span></div>
-    <div class="region" data-center="56.129,40.4066" data-zoom="7.5"><i class="region-dot"></i><div><b>Владимирская область</b><small>Юго-восточное направление</small></div><span class="region-arrow">›</span></div>
-    <div class="region" data-center="55.7558,37.6173" data-zoom="7"><i class="region-dot"></i><div><b>Московская область</b><small>Юго-западное направление</small></div><span class="region-arrow">›</span></div>
-   </div>
-  </section>
-  <section class="card layer-card">
-   <div class="section-head">Слои карты</div>
-   <div class="layers"><button class="chip active" id="citiesBtn">Города</button><button class="chip active" id="labelsBtn">Подписи</button><button class="chip" id="lightBtn">Светлая карта</button></div>
-  </section>
- </div>
- <div class="map-toolbar">
-  <div class="tool-group"><button class="tool active" id="overviewBtn">◉ Обзор</button><button class="tool" id="regionsBtn">Регион</button><button class="tool" id="citiesTab">Города</button></div>
-  <div class="toolbar-spacer"></div><button class="map-action" id="allBtn">↗ Весь охват</button><button class="map-action" id="homeBtn">⌖ Центр</button>
- </div>
- <div class="map-title"><strong>ОБЗОР РЕГИОНОВ</strong><span>Центральная Россия · интерактивная карта</span></div>
- <div class="float right-rail">
-  <section class="card legend">
-   <div class="legend-title">УСЛОВНЫЕ ОБОЗНАЧЕНИЯ</div>
-   <div class="legend-row"><i class="legend-dot main"></i> Основной город</div>
-   <div class="legend-row"><i class="legend-dot city"></i> Крупные города</div>
-   <div class="legend-row"><i class="legend-dot"></i> Центры регионов</div>
-  </section>
-  <section class="card project-card"><div class="eyebrow">Канал проекта</div><h2>Радар Ярославль</h2><p>Новости, публикации и важные обновления проекта — в Telegram.</p><a class="project-link" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">Открыть наш канал ↗</a></section>
-  <section class="card project-card"><div class="eyebrow">Поддержка</div><h2>Помогите развитию проекта</h2><p>Поддержка помогает оплачивать инфраструктуру и улучшать карту.</p><a class="project-link" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">Поддержать проект ♡</a></section>
- </div>
- <div class="map-foot"><span class="foot-pill"><b>Карта:</b> OpenStreetMap</span><span class="foot-pill">Информационный проект · без оперативных отметок</span></div>
-</main>
-</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-(function(){
- const root=document.getElementById('map');
- if(!window.L){root.innerHTML='<div class="map-error"><div><b>Карта временно недоступна</b>Не удалось загрузить библиотеку карты. Обновите страницу через несколько секунд.</div></div>';return;}
- const map=L.map('map',{zoomControl:false,scrollWheelZoom:true,preferCanvas:true,worldCopyJump:true,zoomAnimation:true,fadeAnimation:true}).setView([57.15,38.55],6);
- L.control.zoom({position:'bottomright'}).addTo(map);
- const dark=L.tileLayer('https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'});
- const light=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'});
- dark.on('tileerror',()=>{if(!map.hasLayer(light))light.addTo(map);});
- dark.addTo(map);
- const places=[
-  {name:'Ярославль',lat:57.6261,lon:39.8845,main:true},{name:'Рыбинск',lat:58.0485,lon:38.8584},
-  {name:'Вологда',lat:59.2205,lon:39.8915},{name:'Череповец',lat:59.1269,lon:37.9092},
-  {name:'Тверь',lat:56.8587,lon:35.9176},{name:'Ржев',lat:56.2629,lon:34.3285},
-  {name:'Иваново',lat:56.9972,lon:40.9714},{name:'Кострома',lat:57.7679,lon:40.9269},
-  {name:'Владимир',lat:56.129,lon:40.4066},{name:'Москва',lat:55.7558,lon:37.6173}
- ];
- const regionCenters=[
-  ['Ярославская область',57.78,39.4],['Вологодская область',59.25,39.1],
-  ['Тверская область',56.85,35.8],['Ивановская область',57.05,41.2],
-  ['Владимирская область',56.05,40.5],['Московская область',55.5,37.2]
- ];
- const cityLayer=L.layerGroup(),labelLayer=L.layerGroup(),regionLayer=L.layerGroup();
- places.forEach(p=>{
-  const marker=L.circleMarker([p.lat,p.lon],{radius:p.main?7:5,color:'#f4f5f6',weight:p.main?2:1.5,fillColor:p.main?'#3195d4':'#d18b4d',fillOpacity:1});
-  marker.bindTooltip(p.name,{direction:'top',className:'city-label',offset:[0,-7]});
-  marker.addTo(cityLayer);
-  if(p.main)L.circle([p.lat,p.lon],{radius:9000,color:'#4b9ed0',weight:1,opacity:.65,fillOpacity:.04}).addTo(cityLayer);
- });
- regionCenters.forEach(([name,lat,lon],i)=>{
-  const icon=L.divIcon({className:'',html:'<span class="region-label">'+name+'</span>',iconSize:[150,24],iconAnchor:[75,12]});
-  L.marker([lat,lon],{icon,interactive:false,keyboard:false}).addTo(labelLayer);
-  const c=L.circleMarker([lat,lon],{radius:4,color:'#f2d5b9',weight:1,fillColor:'#d18b4d',fillOpacity:1});
-  c.bindTooltip(name,{direction:'top',className:'city-label',offset:[0,-5]});
-  c.addTo(regionLayer);
- });
- cityLayer.addTo(map);labelLayer.addTo(map);regionLayer.addTo(map);
- const bounds=L.latLngBounds([[54.9,33.9],[60.1,43.0]]);
- function fitAll(){map.fitBounds(bounds,{padding:[45,45],maxZoom:7,animate:true,duration:1.15});}
- document.getElementById('allBtn').addEventListener('click',fitAll);
- document.getElementById('overviewBtn').addEventListener('click',()=>{fitAll();setTab('overviewBtn')});
- document.getElementById('regionsBtn').addEventListener('click',()=>{map.flyTo([57.35,38.8],6.7,{duration:1.05});setTab('regionsBtn')});
- document.getElementById('citiesTab').addEventListener('click',()=>{map.flyTo([57.15,38.55],6.5,{duration:1.05});setTab('citiesTab')});
- function setTab(id){document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x.id===id));}
- document.getElementById('homeBtn').addEventListener('click',()=>map.flyTo([57.6261,39.8845],7.5,{duration:1.1}));
- document.querySelectorAll('.region').forEach(el=>el.addEventListener('click',()=>{
-  const [lat,lon]=el.dataset.center.split(',').map(Number);
-  map.flyTo([lat,lon],Number(el.dataset.zoom),{duration:1.15});
-  document.querySelectorAll('.region').forEach(x=>x.classList.toggle('selected',x===el));
- }));
- document.getElementById('citiesBtn').addEventListener('click',e=>{const on=map.hasLayer(cityLayer);if(on)map.removeLayer(cityLayer);else cityLayer.addTo(map);e.currentTarget.classList.toggle('active',!on);});
- document.getElementById('labelsBtn').addEventListener('click',e=>{const on=map.hasLayer(labelLayer);if(on)map.removeLayer(labelLayer);else labelLayer.addTo(map);e.currentTarget.classList.toggle('active',!on);});
- document.getElementById('lightBtn').addEventListener('click',e=>{if(map.hasLayer(dark)){map.removeLayer(dark);light.addTo(map);e.currentTarget.textContent='Тёмная карта';}else{map.removeLayer(light);dark.addTo(map);e.currentTarget.textContent='Светлая карта';}});
- let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>map.invalidateSize(),120);});
- setTimeout(()=>{fitAll();map.invalidateSize();},220);
+:root{color-scheme:dark;--bg:#11151b;--panel:#1b2028;--panel2:#222a34;--line:#343e4a;--text:#e9edf2;--muted:#8793a1;--blue:#368ed0;--blue2:#236fa9;--orange:#e18b42;--red:#ed5b61;--green:#78b69b}
+*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px/1.4 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}body{overflow:hidden}button,a{font:inherit}button{color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.app{height:100%;display:grid;grid-template-rows:58px minmax(0,1fr)}
+.topbar{z-index:900;display:flex;align-items:center;gap:14px;padding:0 16px;background:#151b23;border-bottom:1px solid #35404c;box-shadow:0 4px 18px #0007}
+.brand{display:flex;align-items:center;gap:10px;min-width:215px}.brandmark{width:36px;height:36px;object-fit:cover;border-radius:50%;border:2px solid #e8a34c;box-shadow:0 0 0 3px #e8a34c20}.brandname{font-size:13px;font-weight:900;letter-spacing:.11em}.brandname small{display:block;color:#8190a0;font-size:8px;letter-spacing:.2em;margin-top:1px}
+.mode{display:flex;align-items:center;gap:8px;border:1px solid #3a4653;background:#222b36;padding:7px 11px;border-radius:18px;color:#c6d0da;font-size:10px;font-weight:750}.mode i{width:7px;height:7px;border-radius:50%;background:#79b99a;box-shadow:0 0 0 4px #79b99a20}.spacer{flex:1}.top-actions{display:flex;gap:8px}.top-link,.icon-btn{border:1px solid #3c4855;background:#222c37;border-radius:9px;padding:8px 12px;color:#d9e1e9;font-size:10px;font-weight:750;transition:background .18s,border-color .18s}.top-link:hover,.icon-btn:hover{background:#2c3947;border-color:#617487}
+.workspace{position:relative;min-height:0;overflow:hidden;background:#202328}#map{position:absolute;inset:0;background:#202328}.leaflet-container{background:#202328;font:inherit}.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.78) contrast(.9) saturate(.48)}.leaflet-control-attribution{background:#151b22d9!important;color:#8593a1!important;font-size:9px!important;padding:2px 6px!important}.leaflet-control-attribution a{color:#aebdca!important}.leaflet-bar{border:1px solid #46515d!important;border-radius:7px!important;overflow:hidden;box-shadow:0 5px 18px #0008!important}.leaflet-bar a{background:#202a35!important;color:#e5eaf0!important;border-color:#3a4652!important}.leaflet-bar a:hover{background:#304050!important}
+.rail{position:absolute;z-index:500;top:12px;bottom:12px;width:286px;display:flex;flex-direction:column;gap:9px;overflow:auto;scrollbar-width:thin;scrollbar-color:#46515c transparent}.left{left:12px}.right{right:12px;width:236px}.panel{background:rgba(25,31,39,.96);border:1px solid #3a4652;border-radius:12px;box-shadow:0 8px 26px #0007;backdrop-filter:blur(12px);animation:slide .42s ease both}.pad{padding:13px}.eyebrow{color:#8492a1;font-size:9px;font-weight:900;letter-spacing:.16em;text-transform:uppercase}.overview h1{font-size:20px;line-height:1.08;letter-spacing:-.04em;margin:8px 0 5px;font-weight:850}.overview p{font-size:10px;color:#9eabb8;margin:0;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:12px}.metric{background:#222b35;border:1px solid #3a4652;border-radius:8px;padding:8px 9px}.metric strong{display:block;font-size:20px;line-height:1.05;font-weight:850}.metric span{display:block;color:#91a0ae;font-size:9px;margin-top:4px}
+.section-head{display:flex;align-items:center;justify-content:space-between;padding:1px 3px 7px;color:#94a1ae;font-size:9px;font-weight:900;letter-spacing:.15em;text-transform:uppercase}.section-head em{font-style:normal;color:#758392;letter-spacing:0}.region-list{padding:2px 10px}.region{display:flex;align-items:center;gap:10px;min-height:47px;border-bottom:1px solid #35404b;cursor:pointer;transition:background .18s,padding .18s}.region:last-child{border-bottom:0}.region:hover,.region.selected{background:#ffffff09;padding-left:6px}.region-dot{width:10px;height:10px;border:2px solid #e3a15a;border-radius:50%;box-shadow:0 0 0 4px #e3a15a1b;flex:none}.region.selected .region-dot{background:#e3a15a}.region b{font-size:11px;font-weight:750}.region small{display:block;color:#8997a5;font-size:9px;margin-top:2px}.region-arrow{margin-left:auto;color:#82909d;font-size:13px}
+.layers{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #45515e;background:#27313c;border-radius:7px;padding:7px 10px;color:#c5d0da;font-size:9px;font-weight:750;transition:.18s}.chip:hover{border-color:#718396;background:#303e4b}.chip.active{background:#234c69;border-color:#3989bd;color:#e6f4ff}.layer-card{padding:12px}
+.map-toolbar{position:absolute;z-index:510;top:13px;left:318px;right:260px;display:flex;align-items:center;gap:7px;pointer-events:none}.map-toolbar>*{pointer-events:auto}.tool-group{display:flex;gap:4px;padding:4px;background:rgba(24,30,38,.94);border:1px solid #3d4955;border-radius:10px;box-shadow:0 6px 20px #0006;backdrop-filter:blur(12px)}.tool{border:0;background:transparent;color:#c2cbd4;padding:8px 12px;border-radius:7px;font-size:10px;font-weight:800;white-space:nowrap;transition:.18s}.tool:hover{background:#ffffff12;color:#fff}.tool.active{background:#348bd0;color:white;box-shadow:0 2px 9px #2479c455}.toolbar-spacer{flex:1}.map-action{border:1px solid #46525e;background:rgba(25,32,41,.95);border-radius:8px;padding:9px 12px;font-size:10px;font-weight:750;color:#e0e7ed;box-shadow:0 5px 18px #0005;white-space:nowrap;transition:.18s}.map-action:hover{border-color:#7b8b9b;background:#303d4a}
+.map-title{position:absolute;z-index:510;left:318px;top:72px;padding:9px 12px;border:1px solid #46525e;border-radius:8px;background:rgba(23,30,38,.92);box-shadow:0 5px 18px #0005;backdrop-filter:blur(10px)}.map-title strong{display:block;font-size:10px;letter-spacing:.07em}.map-title span{display:block;color:#9aa8b5;font-size:9px;margin-top:3px}
+.legend{padding:12px 13px}.legend-title{font-size:9px;color:#91a0ae;font-weight:900;letter-spacing:.15em;margin-bottom:7px}.legend-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid #35404b;color:#c6d0d9;font-size:10px}.legend-row:last-child{border:0}.legend-dot{width:10px;height:10px;border:2px solid #eef2f5;border-radius:50%;background:#df914a;box-shadow:0 0 0 3px #df914a25;flex:none}.legend-dot.city{background:#438fc2;box-shadow:0 0 0 3px #438fc225}.legend-dot.main{width:13px;height:13px;background:#3698d6;box-shadow:0 0 0 4px #3698d62c}
+.project-card{padding:12px}.project-card h2{font-size:12px;margin:0 0 5px}.project-card p{font-size:10px;line-height:1.5;color:#9eabb8;margin:0 0 10px}.project-link{display:block;text-align:center;padding:9px;border-radius:7px;background:#2e78a8;border:1px solid #438fbd;color:#fff;font-size:10px;font-weight:850;transition:.18s}.project-link:hover{background:#398fc5}
+.map-foot{position:absolute;z-index:510;left:318px;bottom:13px;display:flex;gap:7px;align-items:center}.foot-pill{padding:7px 10px;border:1px solid #414d59;border-radius:8px;background:#18202ae8;color:#a5b0ba;font-size:9px;box-shadow:0 4px 14px #0005}.foot-pill b{color:#e0e7ed}
+.region-label{background:#1b2732eF;border:1px solid #b47d4d;border-radius:5px;color:#f1e4d7;padding:4px 7px;font-size:10px;font-weight:800;box-shadow:0 3px 12px #0009}.city-label{background:#1b2732ed;border:1px solid #52616e;border-radius:5px;color:#e9edf0;padding:3px 6px;font-size:10px;font-weight:700;box-shadow:0 3px 12px #0009}
+.map-error{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:#c5cdd5;background:#202328;z-index:10}.map-error b{display:block;color:#fff;margin-bottom:6px}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #3698d640}50%{box-shadow:0 0 0 9px #3698d600}}
+.main-pulse{animation:pulse 2.8s ease-in-out infinite}
+@media(max-width:1050px){.right{display:none}.map-toolbar{right:14px}.map-title{right:14px}.map-foot{right:14px}}
+@media(max-width:720px){body{overflow:auto}.app{height:auto;min-height:100%;grid-template-rows:54px auto}.topbar{padding:0 10px;gap:8px}.brand{min-width:0;gap:8px}.brandmark{width:31px;height:31px}.brandname{font-size:10px}.brandname small{font-size:7px}.mode{display:none}.top-link{font-size:9px;padding:7px 9px}.workspace{height:calc(100vh - 54px);min-height:560px}.rail{left:8px;top:8px;bottom:8px;width:min(245px,68vw);gap:7px}.pad{padding:11px}.overview h1{font-size:18px}.metric strong{font-size:17px}.region{min-height:42px}.region b{font-size:10px}.map-toolbar{left:262px;top:8px;right:8px;overflow-x:auto;scrollbar-width:none}.map-toolbar::-webkit-scrollbar{display:none}.tool-group{flex:none}.tool{padding:7px 9px;font-size:9px}.map-title{display:none}.map-foot{left:auto;right:8px;bottom:8px}.foot-pill{font-size:8px}.leaflet-bottom{bottom:0}}
+@media(max-width:430px){.rail.left{width:218px}.map-toolbar{left:234px}.top-link{padding:7px}.brandname{letter-spacing:.06em}.brand{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
+<body><div class="app">
+<header class="topbar"><div class="brand"><img class="brandmark" src="assets/radar-yaroslavl.jpg" alt="Радар Ярославль"><div class="brandname">РАДАР ЯРОСЛАВЛЬ<small>РЕГИОНАЛЬНАЯ КАРТА</small></div></div><div class="mode"><i></i> ИНФОРМАЦИОННЫЙ ОБЗОР</div><div class="spacer"></div><nav class="top-actions"><a class="top-link" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">↗ Наш канал</a><a class="top-link" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">♡ Поддержать</a></nav></header>
+<main class="workspace"><div id="map" aria-label="Интерактивная обзорная карта регионов"></div>
+<aside class="rail left">
+<section class="panel pad overview"><div class="eyebrow">Обзор проекта</div><h1>Радар Ярославль</h1><p>Региональная карта центральной части России. География проекта и крупные города.</p><div class="metrics"><div class="metric"><strong>06</strong><span>регионов охвата</span></div><div class="metric"><strong>10</strong><span>городов на карте</span></div></div></section>
+<section class="panel pad"><div class="section-head">География проекта <em>01 / 06</em></div><div class="region-list">
+<div class="region selected" data-center="57.6261,39.8845" data-zoom="8"><i class="region-dot"></i><div><b>Ярославская область</b><small>Основной регион</small></div><span class="region-arrow">›</span></div>
+<div class="region" data-center="59.2205,39.8915" data-zoom="7.5"><i class="region-dot"></i><div><b>Вологодская область</b><small>Северное направление охвата</small></div><span class="region-arrow">›</span></div>
+<div class="region" data-center="56.8587,35.9176" data-zoom="7.5"><i class="region-dot"></i><div><b>Тверская область</b><small>Западное направление охвата</small></div><span class="region-arrow">›</span></div>
+<div class="region" data-center="56.9972,40.9714" data-zoom="8"><i class="region-dot"></i><div><b>Ивановская область</b><small>Восточное направление охвата</small></div><span class="region-arrow">›</span></div>
+<div class="region" data-center="56.129,40.4066" data-zoom="7.5"><i class="region-dot"></i><div><b>Владимирская область</b><small>Юго-восточное направление</small></div><span class="region-arrow">›</span></div>
+<div class="region" data-center="55.7558,37.6173" data-zoom="7"><i class="region-dot"></i><div><b>Московская область</b><small>Юго-западное направление</small></div><span class="region-arrow">›</span></div>
+</div></section>
+<section class="panel layer-card"><div class="section-head">Слои карты</div><div class="layers"><button class="chip active" id="citiesBtn">Города</button><button class="chip active" id="labelsBtn">Подписи</button><button class="chip" id="lightBtn">Светлая карта</button></div></section>
+</aside>
+<nav class="map-toolbar"><div class="tool-group"><button class="tool active" id="overviewBtn">◉ Сейчас</button><button class="tool" id="regionsBtn">Регионы</button><button class="tool" id="citiesTab">Города</button></div><div class="toolbar-spacer"></div><button class="map-action" id="allBtn">↗ Весь охват</button><button class="map-action" id="homeBtn">⌖ Центр</button></nav>
+<div class="map-title"><strong>ОБЗОР РЕГИОНОВ</strong><span>Центральная Россия · интерактивная карта</span></div>
+<aside class="rail right"><section class="panel legend"><div class="legend-title">УСЛОВНЫЕ ОБОЗНАЧЕНИЯ</div><div class="legend-row"><i class="legend-dot main"></i> Ярославль</div><div class="legend-row"><i class="legend-dot city"></i> Крупные города</div><div class="legend-row"><i class="legend-dot"></i> Центры регионов</div></section>
+<section class="panel project-card"><div class="eyebrow">Канал проекта</div><h2>Радар Ярославль</h2><p>Новости, публикации и важные обновления проекта — в Telegram.</p><a class="project-link" href="https://t.me/radar_yaroslavl_76" target="_blank" rel="noopener">Открыть наш канал ↗</a></section>
+<section class="panel project-card"><div class="eyebrow">Поддержка</div><h2>Помогите развитию проекта</h2><p>Поддержка помогает оплачивать инфраструктуру и улучшать карту.</p><a class="project-link" href="https://pay.cloudtips.ru/p/8c7cfcc1" target="_blank" rel="noopener">Поддержать проект ♡</a></section></aside>
+<div class="map-foot"><span class="foot-pill"><b>Карта:</b> OpenStreetMap</span><span class="foot-pill">Информационный проект · без оперативных отметок</span></div>
+</main></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
+(()=>{const root=document.getElementById('map');if(!window.L){root.innerHTML='<div class="map-error"><div><b>Карта временно недоступна</b>Не удалось загрузить библиотеку. Обновите страницу через несколько секунд.</div></div>';return}
+const map=L.map('map',{zoomControl:false,scrollWheelZoom:true,preferCanvas:true,worldCopyJump:true,zoomAnimation:true,fadeAnimation:true}).setView([57.15,38.55],6);L.control.zoom({position:'bottomright'}).addTo(map);
+const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',crossOrigin:true});const light=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});osm.addTo(map);
+let tileErrors=0;osm.on('tileerror',()=>{tileErrors++;if(tileErrors>8&&!root.querySelector('.map-error')){const note=document.createElement('div');note.className='map-error';note.innerHTML='<div><b>Не удалось загрузить часть карты</b>Проверьте соединение и обновите страницу.</div>';root.appendChild(note)}});
+const places=[{name:'Ярославль',lat:57.6261,lon:39.8845,main:true},{name:'Рыбинск',lat:58.0485,lon:38.8584},{name:'Вологда',lat:59.2205,lon:39.8915},{name:'Череповец',lat:59.1269,lon:37.9092},{name:'Тверь',lat:56.8587,lon:35.9176},{name:'Ржев',lat:56.2629,lon:34.3285},{name:'Иваново',lat:56.9972,lon:40.9714},{name:'Кострома',lat:57.7679,lon:40.9269},{name:'Владимир',lat:56.129,lon:40.4066},{name:'Москва',lat:55.7558,lon:37.6173}];
+const centers=[['Ярославская область',57.78,39.4],['Вологодская область',59.25,39.1],['Тверская область',56.85,35.8],['Ивановская область',57.05,41.2],['Владимирская область',56.05,40.5],['Московская область',55.5,37.2]];
+const cities=L.layerGroup(),labels=L.layerGroup(),regionDots=L.layerGroup();
+places.forEach(p=>{const m=L.circleMarker([p.lat,p.lon],{radius:p.main?7:5,color:'#f4f6f8',weight:p.main?2:1.5,fillColor:p.main?'#3698d6':'#438fc2',fillOpacity:1});m.bindTooltip(p.name,{direction:'top',className:'city-label',offset:[0,-7]});m.addTo(cities);if(p.main){const pulse=L.circleMarker([p.lat,p.lon],{radius:13,color:'#3698d6',weight:1,opacity:.8,fillOpacity:0,className:'main-pulse'});pulse.addTo(cities)}});
+centers.forEach(([name,lat,lon])=>{L.marker([lat,lon],{icon:L.divIcon({className:'',html:'<span class="region-label">'+name+'</span>',iconSize:[150,24],iconAnchor:[75,12]}),interactive:false,keyboard:false}).addTo(labels);L.circleMarker([lat,lon],{radius:4,color:'#f2d5b9',weight:1,fillColor:'#df914a',fillOpacity:1}).bindTooltip(name,{direction:'top',className:'city-label',offset:[0,-5]}).addTo(regionDots)});
+cities.addTo(map);labels.addTo(map);regionDots.addTo(map);const bounds=L.latLngBounds([[54.9,33.9],[60.1,43.0]]);function fitAll(){map.fitBounds(bounds,{padding:[55,55],maxZoom:7,animate:true,duration:1.1})}
+document.getElementById('allBtn').onclick=fitAll;document.getElementById('overviewBtn').onclick=()=>{fitAll();tab('overviewBtn')};document.getElementById('regionsBtn').onclick=()=>{map.flyTo([57.35,38.8],6.7,{duration:1});tab('regionsBtn')};document.getElementById('citiesTab').onclick=()=>{map.flyTo([57.15,38.55],6.5,{duration:1});tab('citiesTab')};function tab(id){document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x.id===id))}
+document.getElementById('homeBtn').onclick=()=>map.flyTo([57.6261,39.8845],7.5,{duration:1.05});document.querySelectorAll('.region').forEach(el=>el.onclick=()=>{const [lat,lon]=el.dataset.center.split(',').map(Number);map.flyTo([lat,lon],Number(el.dataset.zoom),{duration:1.05});document.querySelectorAll('.region').forEach(x=>x.classList.toggle('selected',x===el))});
+document.getElementById('citiesBtn').onclick=e=>{const on=map.hasLayer(cities);on?map.removeLayer(cities):cities.addTo(map);e.currentTarget.classList.toggle('active',!on)};document.getElementById('labelsBtn').onclick=e=>{const on=map.hasLayer(labels);on?map.removeLayer(labels):labels.addTo(map);e.currentTarget.classList.toggle('active',!on)};
+document.getElementById('lightBtn').onclick=e=>{document.querySelector('.leaflet-tile-pane').style.filter='none';e.currentTarget.textContent='Тёмная карта';e.currentTarget.onclick=ev=>{document.querySelector('.leaflet-tile-pane').style.filter='invert(1) hue-rotate(180deg) brightness(.78) contrast(.9) saturate(.48)';ev.currentTarget.textContent='Светлая карта';ev.currentTarget.onclick=null;document.getElementById('lightBtn').onclick=arguments.callee}};let resize;window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>map.invalidateSize(),120)});setTimeout(()=>{fitAll();map.invalidateSize()},250)
 })();
-</script>
-</body>
-</html>
+</script></body></html>
